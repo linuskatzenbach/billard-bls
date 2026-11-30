@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-// ENTWURF – bitte vom Betreiber prüfen und ergänzen.
 export default function DatenschutzPage() {
   return (
     <div className="legal">
@@ -9,10 +8,14 @@ export default function DatenschutzPage() {
       </Link>
       <h1>Datenschutz</h1>
 
-      <h2>Wer betreibt Billard BLS?</h2>
+      <h2>Wer ist verantwortlich?</h2>
+      <p>
+        Verantwortlich für die Datenverarbeitung ist Linus Katzenbach, Jungiusstr. 6, 20355 Hamburg, E-Mail:{" "}
+        <a href="mailto:billard@law-school.de">billard@law-school.de</a> (siehe <Link href="/impressum">Impressum</Link>).
+      </p>
       <p>
         Billard BLS ist ein privates, nicht kommerzielles Projekt von Studierenden der Bucerius Law School. Es ist kein
-        Angebot der Bucerius Law School. Kontakt: <a href="mailto:bls.billard@gmail.com">bls.billard@gmail.com</a>
+        Angebot der Bucerius Law School.
       </p>
 
       <h2>Welche Daten speichern wir?</h2>
@@ -42,7 +45,7 @@ export default function DatenschutzPage() {
 
       <h2>Löschen</h2>
       <p>
-        Schreib eine Mail an <a href="mailto:bls.billard@gmail.com">bls.billard@gmail.com</a>, dann löschen wir dein
+        Schreib eine Mail an <a href="mailto:billard@law-school.de">billard@law-school.de</a>, dann löschen wir dein
         Profil bzw. deine Mail-Adresse.
       </p>
     </div>

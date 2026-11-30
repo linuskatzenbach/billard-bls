@@ -58,6 +58,9 @@ export default async function MeinPage() {
         <Link href="/datenschutz" className="foot-link">
           Datenschutz
         </Link>
+        <Link href="/impressum" className="foot-link">
+          Impressum
+        </Link>
       </div>
     </>
   );

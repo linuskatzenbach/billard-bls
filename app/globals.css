@@ -2568,6 +2568,7 @@ button.ghost:hover { background: rgba(241, 233, 216, 0.08); }
 .legal h2 { font-size: 1.05rem; margin-top: 1.4rem; }
 .legal a { color: var(--brass-bright); }
 .legal ul { padding-left: 1.2rem; }
+.legal-links { text-align: center; margin-top: 1.2rem; }
 
 /* Regeln */
 .rules h1 { margin-bottom: 0.6rem; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 // Anmeldung per Uni-Mail: Link oder 6-stelliger Code, kein Passwort.
@@ -172,6 +173,9 @@ export default function EmailLogin() {
           wie eine App, aber ohne Speicherplatz wegzunehmen.
         </span>
       </div>
+      <p className="auth-small legal-links">
+        <Link href="/datenschutz">Datenschutz</Link> · <Link href="/impressum">Impressum</Link>
+      </p>
     </div>
   );
 }
