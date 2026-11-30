@@ -104,7 +104,7 @@ export default function Onboarding({ first, cohorts }: { first: string; cohorts:
         {error && <p className="message error">{error}</p>}
       </form>
       <p className="auth-small">
-        Mit der Anmeldung erscheint dein Vorname, dein Jahrgang und die Spiele öffentlich in der Rangliste. Die Mail-Adresse ist geheim.{" "}
+        Mit der Anmeldung erscheinen dein Name, dein Jahrgang und deine Spiele öffentlich in der Rangliste. Die Mail-Adresse ist geheim.{" "}
         <Link href="/datenschutz">Datenschutz</Link> · <Link href="/impressum">Impressum</Link>
       </p>
     </div>
