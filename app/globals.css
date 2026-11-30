@@ -3491,3 +3491,10 @@ button.opp.tn-asked .tn-note { color: var(--brass-bright); opacity: 1; }
   min-width: 0; width: 100%; box-sizing: border-box; -webkit-appearance: none; color-scheme: dark;
 }
 .tm-clear { background: transparent; color: var(--cream); border: 1px solid var(--line); margin-top: 0; }
+
+/* Admin → Spiele löschen */
+.am-search { margin-bottom: 0.75rem; }
+.am-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.am-main { min-width: 0; }
+.am-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; font-size: 0.82rem; }
+.am-more { display: block; margin: 0.75rem auto 0; }

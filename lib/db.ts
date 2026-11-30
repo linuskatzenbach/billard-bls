@@ -145,6 +145,8 @@ async function ensureSchema(): Promise<void> {
     );
   `;
   await sql`ALTER TABLE disputes ADD COLUMN IF NOT EXISTS winner2_id TEXT, ADD COLUMN IF NOT EXISTS loser2_id TEXT;`;
+  // Vom Admin im Admin-Bereich gelöscht (kein Widerspruch).
+  await sql`ALTER TABLE disputes ADD COLUMN IF NOT EXISTS by_admin BOOLEAN NOT NULL DEFAULT false;`;
   // Wann zuletzt eine automatische Sicherung verschickt wurde.
   await sql`
     CREATE TABLE IF NOT EXISTS backup_log (
@@ -371,7 +373,7 @@ async function fixTobiJannik(): Promise<void> {
 // Stand der Datenbank-Einrichtung. Bei jeder Änderung an Tabellen oder
 // einer neuen einmaligen Korrektur oben diesen Namen erhöhen – dann läuft die
 // volle Einrichtung genau einmal neu.
-const SCHEMA_VERSION = "schema-2026-11-26-turnier-termine";
+const SCHEMA_VERSION = "schema-2026-11-30-admin-loeschen";
 
 // Früher liefen bei jedem Kaltstart eines Servers über 20 Prüf- und
 // Korrekturschritte nacheinander, bevor die erste echte Abfrage kam. Jetzt
@@ -873,6 +875,23 @@ export async function disputeMatch(matchId: number, disputedBy: string): Promise
   return ok ? m : null;
 }
 
+// Admin löscht ein Spiel. Die Elo aller späteren Spiele wird dabei einmal neu
+// berechnet und fest gespeichert – danach muss nichts mehr nachgerechnet
+// werden. Festgehalten wird es in der Liste unter „Widersprüche“ (gesehen).
+export async function adminDeleteMatch(matchId: number, adminId: string): Promise<MatchRow | null> {
+  await ready();
+  const sql = getSql();
+  const m = await getMatch(matchId);
+  if (!m) return null;
+  const ok = await deleteMatchRecalc(matchId, [
+    sql`
+      INSERT INTO disputes (match_id, winner_id, loser_id, entered_by, played_at, disputed_by, winner2_id, loser2_id, seen, by_admin)
+      VALUES (${m.id}, ${m.winner_id}, ${m.loser_id}, ${m.entered_by}, ${m.created_at}, ${adminId}, ${m.winner2_id}, ${m.loser2_id}, true, true)
+    `,
+  ]);
+  return ok ? m : null;
+}
+
 export type DisputeRow = {
   id: number;
   match_id: number;
@@ -885,6 +904,7 @@ export type DisputeRow = {
   disputed_by: string;
   created_at: string;
   seen: boolean;
+  by_admin: boolean;
 };
 
 export async function getDisputes(): Promise<DisputeRow[]> {
@@ -902,6 +922,7 @@ export async function getDisputes(): Promise<DisputeRow[]> {
     disputed_by: d.disputed_by,
     created_at: iso(d.created_at),
     seen: Boolean(d.seen),
+    by_admin: Boolean(d.by_admin),
   }));
 }
 

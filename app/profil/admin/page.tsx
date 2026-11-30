@@ -64,6 +64,9 @@ export default async function AdminPage() {
       <Link href="/profil/admin/nutzung" className="nav-link">
         Nutzung: Spiele &amp; aktive Spieler →
       </Link>
+      <Link href="/profil/admin/spiele" className="nav-link">
+        Spiele ansehen &amp; löschen →
+      </Link>
       <Link href="/profil/admin/turnier" className="nav-link">
         Turnier-Vorschau: Auslosung &amp; Turnierbaum →
       </Link>
@@ -87,7 +90,12 @@ export default async function AdminPage() {
                 eingetragen von {d.entered_by ? nameOf(d.entered_by) : "–"} am {berlinDateTime(d.played_at)}
               </div>
               <div className="small">
-                {d.disputed_by === d.entered_by ? "selbst gelöscht" : `widersprochen von ${nameOf(d.disputed_by)}`} am{" "}
+                {d.by_admin
+                  ? "vom Admin gelöscht"
+                  : d.disputed_by === d.entered_by
+                    ? "selbst gelöscht"
+                    : `widersprochen von ${nameOf(d.disputed_by)}`}{" "}
+                am{" "}
                 {berlinDateTime(d.created_at)}
               </div>
             </div>
