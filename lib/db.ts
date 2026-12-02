@@ -488,7 +488,32 @@ function mapMatch(m: Row): MatchRow {
   };
 }
 
+// Vercel zählt jeden Lesezugriff auf den Speicher pro angefangene 8 KB.
+// Die Welt mit allen Spielen ist viele Einheiten groß, und jeder Seitenaufruf
+// hat sie bisher komplett gelesen – das hat das Gratis-Kontingent an Reads
+// (1 Mio./Monat) aufgebraucht. Deshalb hält jede Server-Instanz die Welt
+// zusätzlich im eigenen Arbeitsspeicher. Pro Aufruf wird nur noch ein
+// winziger Stempel gelesen (1 Einheit); die große Welt nur, wenn er sich
+// geändert hat. Der Stempel hängt am selben Tag wie die Welt und wird daher
+// bei jeder Änderung (refreshWorld) mit verworfen und neu gewürfelt.
+async function getWorldStamp(): Promise<string> {
+  "use cache: remote";
+  cacheTag(WORLD_TAG);
+  cacheLife({ stale: 30, revalidate: 86400, expire: 7 * 86400 });
+  return crypto.randomUUID();
+}
+
+let worldMemo: { stamp: string; world: World } | null = null;
+
 export async function getWorld(): Promise<World> {
+  const stamp = await getWorldStamp();
+  if (worldMemo && worldMemo.stamp === stamp) return worldMemo.world;
+  const world = await getRemoteWorld();
+  worldMemo = { stamp, world };
+  return world;
+}
+
+async function getRemoteWorld(): Promise<World> {
   "use cache: remote";
   cacheTag(WORLD_TAG);
   // Nach jeder Änderung wird der Speicher sofort verworfen (refreshWorld).
