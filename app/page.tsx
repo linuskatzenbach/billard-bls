@@ -398,7 +398,10 @@ export default async function HomePage({
         <div className="form-table">
           <h2 className="centered">Formtabelle</h2>
           <p className="form-hint">Letzte {FORM_GAMES} Spiele · neuestes rechts</p>
-          {stats.form.map((row) => {
+          {stats.form.map((row, idx) => {
+            // Letzte Zeile eines Platzes: etwas hellere Trennlinie zum nächsten Platz
+            const next = stats.form[idx + 1];
+            const rankEnd = next !== undefined && next.rank !== row.rank;
             // Wer weniger als 10 Spiele hat, bekommt links leere Plätze,
             // damit das neueste Spiel bei allen ganz rechts steht.
             const slots = [
@@ -408,7 +411,7 @@ export default async function HomePage({
             return (
               <Link
                 href={`/spieler/${row.playerId}`}
-                className={`form-row${row.playerId === myId ? " is-me" : ""}`}
+                className={`form-row${rankEnd ? " rank-end" : ""}${row.playerId === myId ? " is-me" : ""}`}
                 key={row.playerId}
               >
                 <RankBall rank={row.rank} />

@@ -1735,6 +1735,11 @@ body {
   text-decoration: none;
 }
 
+/* Trennlinie zwischen zwei Plätzen (z. B. 8/10 → 7/10) etwas heller */
+.form-row.rank-end {
+  border-bottom-color: rgba(241, 233, 216, 0.32);
+}
+
 /* eigener Spieler: gleiche Markierung wie in der Elo-Rangliste */
 .form-row.is-me {
   margin: 0 -0.6rem;
