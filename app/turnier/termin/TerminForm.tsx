@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 // Tag und Uhrzeit einer K.O.-Serie (es gibt nur einen Tisch, daher kein Ort). Sehen alle im Turnier-Tab.
@@ -10,6 +10,17 @@ export default function TerminForm({ ko, day: day0, time: time0 }: { ko: string;
   const [time, setTime] = useState(time0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  // Beim Verlassen zurücksetzen (Next.js hebt die Seite auf – sonst steht beim
+  // nächsten Öffnen noch „Speichert…“ bzw. der alte Termin im Formular).
+  useEffect(() => {
+    setDay(day0);
+    setTime(time0);
+    return () => {
+      setBusy(false);
+      setError("");
+    };
+  }, [day0, time0]);
 
   async function send(payload: Record<string, unknown>) {
     setBusy(true);

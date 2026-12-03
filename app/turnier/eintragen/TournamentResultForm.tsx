@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Ball, poolBall } from "../../RankBall";
@@ -23,6 +23,17 @@ export default function TournamentResultForm({ a, b, rel = null, ko = null }: { 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [anim, setAnim] = useState<VictoryTableProps | null>(null);
+
+  // Beim Verlassen alles auf Anfang stellen (Next.js hebt die Seite auf –
+  // sonst hängt beim nächsten Eintragen noch die alte Animation bzw. „Speichert…“).
+  useEffect(() => {
+    return () => {
+      setAnim(null);
+      setBusy(false);
+      setWinner(null);
+      setError("");
+    };
+  }, []);
 
   function start() {
     if (winner === null) return;

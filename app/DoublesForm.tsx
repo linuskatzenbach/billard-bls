@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Ball, poolBall } from "./RankBall";
@@ -42,6 +42,20 @@ export default function DoublesForm({
   const [anim, setAnim] = useState<VictoryTableProps | null>(null);
   const teamsRef = useRef<HTMLDivElement>(null);
   const slotsRef = useRef<HTMLDivElement>(null);
+
+  // Beim Verlassen alles auf Anfang stellen (Next.js hebt die Seite auf –
+  // sonst hängt beim nächsten Eintragen noch die alte Animation bzw. „Speichert…“).
+  useEffect(() => {
+    return () => {
+      setAnim(null);
+      setBusy(false);
+      setPicked([null, null, null]);
+      setActive(0);
+      setWeWon(null);
+      setQuery("");
+      setError("");
+    };
+  }, []);
 
   const byId = (id: string | null) => players.find((p) => p.id === id) ?? null;
   const [partner, opp1, opp2] = picked.map(byId);

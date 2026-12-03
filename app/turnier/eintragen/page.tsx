@@ -77,7 +77,7 @@ export default async function TurnierEintragenPage({ searchParams }: { searchPar
         Gruppe {GROUPS[gi]} · {relRound !== null ? `Relegation${relRound > 1 ? ` Runde ${relRound}` : ""} · ein Spiel` : "ein Spiel"}
       </p>
       )}
-      <TournamentResultForm a={ta} b={tb} rel={series ? null : relRound} ko={series ? `${series.id}:${series.nextGame}` : null} />
+      <TournamentResultForm key={key} a={ta} b={tb} rel={series ? null : relRound} ko={series ? `${series.id}:${series.nextGame}` : null} />
     </>
   );
 }
