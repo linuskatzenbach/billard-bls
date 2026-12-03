@@ -228,7 +228,7 @@ export function computeStats(
   // Bei gleich vielen Siegen teilen sich die Spieler den Platz
   // (Reihenfolge innerhalb des Platzes alphabetisch).
   const formRaw = visible
-    .filter((id) => recent[id].length > 0)
+    .filter((id) => recent[id].length >= FORM_GAMES) // erst ab 10 Spielen dabei
     .map((id) => ({
       playerId: id,
       results: recent[id].map((r) => r.won),
