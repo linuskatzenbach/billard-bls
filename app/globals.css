@@ -1735,6 +1735,17 @@ body {
   text-decoration: none;
 }
 
+/* eigener Spieler: gleiche Markierung wie in der Elo-Rangliste */
+.form-row.is-me {
+  margin: 0 -0.6rem;
+  padding-left: 0.6rem;
+  padding-right: 0.6rem;
+  border-radius: 6px;
+  border-bottom-color: transparent;
+  background: linear-gradient(90deg, rgba(224, 188, 74, 0.2), rgba(224, 188, 74, 0.04));
+  box-shadow: inset 0 0 0 1px rgba(224, 188, 74, 0.45);
+}
+
 .form-name {
   font-size: 0.92rem;
   overflow: hidden;

@@ -408,7 +408,7 @@ export default async function HomePage({
             return (
               <Link
                 href={`/spieler/${row.playerId}`}
-                className="form-row"
+                className={`form-row${row.playerId === myId ? " is-me" : ""}`}
                 key={row.playerId}
               >
                 <RankBall rank={row.rank} />
