@@ -3485,7 +3485,6 @@ button.opp.tn-asked .tn-note { color: var(--brass-bright); opacity: 1; }
 
 /* K.O.-Termine: im Baum, Liste zum Zuschauen, Eintragen-Seite */
 .tb-when { font-size: 0.66rem; color: var(--brass-bright); padding-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tb-when::before { content: "📅 "; }
 .tb-actions .td-msg, .tb-actions .td-plus { width: 1.55rem; height: 1.55rem; }
 .tb-actions { gap: 0.3rem; }
 .td-msg rect, .td-msg path { fill: none; }
