@@ -3,6 +3,7 @@ import "./globals.css";
 import BreakSplash from "./BreakSplash";
 import TabBar from "./TabBar";
 import RewardOverlay from "./RewardOverlay";
+import SiteNotice from "./SiteNotice";
 import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
@@ -45,6 +46,7 @@ export default function RootLayout({
         <div className="container">{children}</div>
         <TabBar />
         <RewardOverlay />
+        <SiteNotice />
         <Analytics />
       </body>
     </html>

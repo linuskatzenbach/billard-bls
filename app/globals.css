@@ -3514,3 +3514,27 @@ button.opp.tn-asked .tn-note { color: var(--brass-bright); opacity: 1; }
 .am-main { min-width: 0; }
 .am-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; font-size: 0.82rem; }
 .am-more { display: block; margin: 0.75rem auto 0; }
+
+/* Einmaliger Hinweis beim Öffnen der App (SiteNotice) */
+.sn-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.25rem;
+  background: rgba(6, 20, 15, 0.72);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  animation: sn-fade 0.25s ease-out;
+}
+.sn-card {
+  width: 100%; max-width: 380px;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1.5px solid #e0574a; border-radius: 14px;
+  background: linear-gradient(rgba(224, 87, 74, 0.14), rgba(224, 87, 74, 0.14)), var(--felt-dark);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  animation: sn-pop 0.3s ease-out;
+}
+.sn-h { margin: 0 0 0.45rem; font-weight: 700; color: #f07a6e; font-size: 1.05rem; }
+.sn-h::before { content: "⚠️ "; }
+.sn-text { margin: 0 0 1rem; font-size: 0.95rem; line-height: 1.55; color: var(--cream); }
+button.sn-btn { width: 100%; }
+@keyframes sn-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sn-pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
