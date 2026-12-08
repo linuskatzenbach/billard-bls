@@ -19,6 +19,6 @@ export async function POST(req: NextRequest) {
     await reportError("Admin: Spiel löschen", err);
     return jsonError("Das Spiel konnte gerade nicht gelöscht werden. Bitte nochmal versuchen.", 503);
   }
-  refreshWorld();
+  await refreshWorld();
   return NextResponse.json({ success: true });
 }

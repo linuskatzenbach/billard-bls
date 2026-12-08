@@ -13,7 +13,7 @@ export async function POST() {
     const seeded = seedTeams(teams, (id) => eloAt(world.matches, id, TOURNAMENT.deadline));
     const groups = drawGroups(seeded);
     await saveDraw(groups, seeded.map(({ teamId, elo, seed, pot }) => ({ teamId, elo, seed, pot })));
-    refreshWorld();
+    await refreshWorld();
     return NextResponse.json({ success: true });
   } catch (err) {
     if (err instanceof TournamentError || /genau \d+ Teams/.test(String((err as Error)?.message))) {

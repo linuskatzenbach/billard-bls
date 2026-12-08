@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
-import { WORLD_TAG, getPlayerByEmail, getWorld } from "./db";
+import { bumpWorldVersion, getPlayerByEmail, getWorld } from "./db";
 import { computeOverview } from "./progress";
 import {
   SESSION_COOKIE,
@@ -17,8 +16,8 @@ export const DISPUTE_HOURS = 24;
 
 // Nach jeder Änderung: zwischengespeicherte Daten sofort verwerfen, damit
 // die Rangliste gleich stimmt.
-export function refreshWorld(): void {
-  revalidateTag(WORLD_TAG, { expire: 0 });
+export async function refreshWorld(): Promise<void> {
+  await bumpWorldVersion();
 }
 
 // Die Auswertung (Elo, Level, Abzeichen, Wochenaufgaben) läuft über alle

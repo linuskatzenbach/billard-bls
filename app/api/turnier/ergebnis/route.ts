@@ -69,10 +69,10 @@ export async function POST(req: NextRequest) {
   // Hat jemand gleichzeitig dieselbe Paarung eingetragen, das doppelte Spiel wieder löschen.
   if (!(await saveResult(key, match.id, winner))) {
     await disputeMatch(match.id, session.playerId);
-    refreshWorld();
+    await refreshWorld();
     return jsonError("Dieses Spiel wurde gerade schon eingetragen.");
   }
-  refreshWorld();
+  await refreshWorld();
 
   // Für den Belohnungsbildschirm: Stand nach dem Spiel inkl. neuem Turnierergebnis
   // (Turnier-Abzeichen).

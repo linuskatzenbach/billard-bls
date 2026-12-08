@@ -60,6 +60,6 @@ export async function POST(req: NextRequest) {
     return jsonError("Etwas ist schiefgelaufen. Bitte nochmal versuchen.", 500);
   }
   // Teams gehören zur zwischengespeicherten Welt – sofort neu laden.
-  refreshWorld();
+  await refreshWorld();
   return NextResponse.json({ success: true });
 }

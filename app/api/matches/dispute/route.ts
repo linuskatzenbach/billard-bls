@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
 
   const deleted = await disputeMatch(matchId, session.playerId);
   if (!deleted) return jsonError("Dieses Spiel gibt es nicht mehr.", 404);
-  refreshWorld();
+  await refreshWorld();
 
   try {
     const name = async (id: string | null) => (id ? (await getPlayerById(id))?.name ?? id : "unbekannt");

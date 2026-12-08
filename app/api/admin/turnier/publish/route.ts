@@ -8,7 +8,7 @@ export async function POST() {
   if (!(await isAdmin())) return jsonError("Nur für den Admin.", 403);
   try {
     await publishDraw();
-    refreshWorld();
+    await refreshWorld();
     return NextResponse.json({ success: true });
   } catch (err) {
     if (err instanceof TournamentError) return jsonError(err.message);

@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     await reportError("Spiel speichern", err);
     return jsonError("Das Spiel konnte gerade nicht gespeichert werden. Bitte nochmal versuchen.", 503);
   }
-  refreshWorld();
+  await refreshWorld();
 
   // Belohnung berechnen (Stand vorher gegen Stand mit dem neuen Spiel)
   const reward = computeReward(world, match, session.playerId);

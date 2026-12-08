@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
 
   const existing = await getPlayerByEmail(email);
   const player = existing ?? (await createPlayer({ email, name, cohort }));
-  refreshWorld();
+  await refreshWorld();
 
   const res = NextResponse.json({ success: true, playerId: player.id, name: player.name });
   res.cookies.set(SESSION_COOKIE, sessionToken({ playerId: player.id, admin: player.is_admin }), cookieOptions(SESSION_MAX_AGE));

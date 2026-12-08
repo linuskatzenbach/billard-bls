@@ -1,4 +1,3 @@
-import { cacheLife, cacheTag } from "next/cache";
 import { getSql, type Query, type Row } from "./sql";
 import { SEED_PLAYERS, SEED_EMAILS, SEED_ADMINS } from "./players";
 import { START_ELO, eloDelta } from "./elo";
@@ -488,42 +487,70 @@ function mapMatch(m: Row): MatchRow {
   };
 }
 
-// Vercel zählt jeden Lesezugriff auf den Speicher pro angefangene 8 KB.
-// Die Welt mit allen Spielen ist viele Einheiten groß, und jeder Seitenaufruf
-// hat sie bisher komplett gelesen – das hat das Gratis-Kontingent an Reads
-// (1 Mio./Monat) aufgebraucht. Deshalb hält jede Server-Instanz die Welt
-// zusätzlich im eigenen Arbeitsspeicher. Pro Aufruf wird nur noch ein
-// winziger Stempel gelesen (1 Einheit); die große Welt nur, wenn er sich
-// geändert hat. Der Stempel hängt am selben Tag wie die Welt und wird daher
-// bei jeder Änderung (refreshWorld) mit verworfen und neu gewürfelt.
-async function getWorldStamp(): Promise<string> {
-  "use cache: remote";
-  cacheTag(WORLD_TAG);
-  cacheLife({ stale: 30, revalidate: 86400, expire: 7 * 86400 });
-  return crypto.randomUUID();
+// Kein Vercel-Cache mehr: Jeder Lese- und Schreibzugriff darauf zählt pro
+// angefangene 8 KB, und die Welt mit allen Spielen ist viele Einheiten groß.
+// Das hat erst die Reads (1 Mio.) und dann die Writes (200.000) im
+// Gratis-Kontingent aufgebraucht. Stattdessen hält jede Server-Instanz die
+// Welt im eigenen Arbeitsspeicher und fragt in der Datenbank nur eine winzige
+// Versionsnummer ab. Jede Änderung (refreshWorld) zählt sie hoch; erst dann
+// wird die Welt neu geladen. Zur Sicherheit spätestens alle 10 Minuten neu
+// (z. B. nach Änderungen direkt in der Datenbank).
+const STAMP_CHECK_MS = 2000;
+const WORLD_MAX_AGE_MS = 10 * 60 * 1000;
+
+let worldMemo: { version: string; at: number; world: World } | null = null;
+let lastCheck: { at: number; version: string } | null = null;
+let loading: Promise<World> | null = null;
+
+async function readWorldVersion(): Promise<string> {
+  const sql = getSql();
+  try {
+    const rows = await sql`SELECT v FROM world_version WHERE id = 1`;
+    if (rows.length > 0) return String(rows[0].v);
+  } catch {
+    // Tabelle gibt es noch nicht – gleich anlegen.
+  }
+  await sql`CREATE TABLE IF NOT EXISTS world_version (id INT PRIMARY KEY, v BIGINT NOT NULL DEFAULT 0)`;
+  await sql`INSERT INTO world_version (id, v) VALUES (1, 0) ON CONFLICT (id) DO NOTHING`;
+  return "0";
 }
 
-let worldMemo: { stamp: string; world: World } | null = null;
+export async function bumpWorldVersion(): Promise<void> {
+  worldMemo = null;
+  lastCheck = null;
+  const sql = getSql();
+  try {
+    await sql`UPDATE world_version SET v = v + 1 WHERE id = 1`;
+  } catch {
+    await readWorldVersion();
+    await sql`UPDATE world_version SET v = v + 1 WHERE id = 1`;
+  }
+}
 
 export async function getWorld(): Promise<World> {
-  const stamp = await getWorldStamp();
-  if (worldMemo && worldMemo.stamp === stamp) return worldMemo.world;
-  const world = await getRemoteWorld();
-  worldMemo = { stamp, world };
-  return world;
-}
-
-async function getRemoteWorld(): Promise<World> {
-  "use cache: remote";
-  cacheTag(WORLD_TAG);
-  // Nach jeder Änderung wird der Speicher sofort verworfen (refreshWorld).
-  // Zur Sicherheit wird er außerdem einmal am Tag erneuert, falls eine
-  // Änderung an der App vorbei passiert (z. B. direkt in der Datenbank).
-  // Nicht öfter: Jedes Neuschreiben zählt bei Vercel als Cache-Write – und
-  // zwar pro angefangene 8 KB, die Welt mit allen Spielen ist also viele
-  // Writes groß. Die Minute vorher hat das Gratis-Kontingent aufgefressen.
-  cacheLife({ stale: 30, revalidate: 86400, expire: 7 * 86400 });
-  return loadWorld();
+  const now = Date.now();
+  let version: string;
+  if (lastCheck && now - lastCheck.at < STAMP_CHECK_MS) {
+    version = lastCheck.version;
+  } else {
+    version = await readWorldVersion();
+    lastCheck = { at: now, version };
+  }
+  if (worldMemo && worldMemo.version === version && now - worldMemo.at < WORLD_MAX_AGE_MS) {
+    return worldMemo.world;
+  }
+  // Gleichzeitige Aufrufe teilen sich einen Ladevorgang.
+  if (!loading) {
+    loading = loadWorld()
+      .then((world) => {
+        worldMemo = { version, at: Date.now(), world };
+        return world;
+      })
+      .finally(() => {
+        loading = null;
+      });
+  }
+  return loading;
 }
 
 // ---------------------------------------------------------------------------

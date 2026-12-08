@@ -6,6 +6,6 @@ import { jsonError, refreshWorld } from "@/lib/server";
 // direkt in der Datenbank, die an der App vorbeigelaufen ist. Nur Admin.
 export async function POST() {
   if (!(await isAdmin())) return jsonError("Nur für den Admin.", 403);
-  refreshWorld();
+  await refreshWorld();
   return NextResponse.json({ success: true });
 }

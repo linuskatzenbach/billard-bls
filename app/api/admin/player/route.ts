@@ -36,6 +36,6 @@ export async function POST(req: NextRequest) {
   }
 
   await updatePlayer(id, fields);
-  refreshWorld();
+  await refreshWorld();
   return NextResponse.json({ success: true });
 }
