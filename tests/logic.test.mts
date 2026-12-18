@@ -364,5 +364,28 @@ test("Turnierspiele geben dreifache Spiel-XP", () => {
   assert.equal(after.c.gameXp, before.c.gameXp * 3); // Niederlage: 10 × 3
 });
 
+test("Historische Wochenzocker: Top 3 Wochenergebnisse, Gleichstand teilt den Platz", () => {
+  const { world, play } = makeWorld({ a: "2022", b: "2022", c: "2022", d: "2022", h: "2022" });
+  const many = (n: number, w: string, l: string, at: string) => {
+    for (let i = 0; i < n; i++) play([w], [l], at);
+  };
+  many(5, "a", "h", "2026-11-03T18:00:00Z"); // Übergangswoche 2.–6.11.
+  many(3, "b", "h", "2026-11-07T18:00:00Z");
+  many(4, "a", "h", "2026-11-14T18:00:00Z");
+  many(3, "c", "h", "2026-11-21T18:00:00Z"); // laufende Woche
+  many(2, "d", "h", "2026-11-21T18:00:00Z");
+  world.players.find((p) => p.id === "h")!.hidden = true; // versteckte Spieler zählen nicht
+  const { weekRecords } = computeOverview(world, new Date("2026-11-22T12:00:00Z"));
+  assert.deepEqual(
+    weekRecords.map((r) => [r.rank, r.playerId, r.games, r.week]),
+    [
+      [1, "a", 5, "2026-11-02"],
+      [2, "a", 4, "2026-11-14"],
+      [3, "b", 3, "2026-11-07"],
+      [3, "c", 3, "2026-11-21"],
+    ]
+  );
+});
+
 console.log(failed === 0 ? `OK – ${passed} Logik-Tests bestanden` : `FEHLER – ${failed} von ${passed + failed} Logik-Tests fehlgeschlagen`);
 process.exit(failed === 0 ? 0 : 1);

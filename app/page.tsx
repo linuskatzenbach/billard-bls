@@ -9,7 +9,7 @@ import {
   type RankRow,
   type StatEntry,
 } from "@/lib/stats";
-import { MIN_GAMES_RANKED, tournamentMatchIds, type PlayerSummary } from "@/lib/progress";
+import { MIN_GAMES_RANKED, tournamentMatchIds, type PlayerSummary, type WeekScore } from "@/lib/progress";
 import TourneyChip from "./TourneyChip";
 import { getOverview } from "@/lib/server";
 import { getSession } from "@/lib/auth";
@@ -242,7 +242,7 @@ export default async function HomePage({
         </>
       )}
 
-      {tab === "woche" && <WeekBoard rows={ov.visible} myId={myId} week={ov.week} />}
+      {tab === "woche" && <WeekBoard rows={ov.visible} myId={myId} week={ov.week} records={ov.weekRecords} />}
       {tab === "level" && <LevelBoard rows={ov.visible} myId={myId} />}
       {tab === "aktiv" && (
         <ActivityBoard rows={ov.visible} myId={myId} record={ov.activityRecord} nameOf={nameOf} />
@@ -447,6 +447,8 @@ function places<T>(rows: T[], value: (r: T) => number): number[] {
   return out;
 }
 
+const MEDALS = ["🥇", "🥈", "🥉"];
+
 // Podest einer abgeschlossenen Woche (Platz 1–3, gleiche Spielzahl = gleicher Platz).
 // back = 1: letzte Woche, back = 2: vorletzte Woche.
 function PastWeekPodium({ rows, week, myId, back }: { rows: PlayerSummary[]; week: string; myId: string | null; back: 1 | 2 }) {
@@ -458,7 +460,6 @@ function PastWeekPodium({ rows, week, myId, back }: { rows: PlayerSummary[]; wee
   const pl = list.map((s) => 1 + list.filter((o) => games(o) > games(s)).length);
   const top = list.filter((_, i) => pl[i] <= PODIUM_XP.length);
   if (top.length === 0) return null;
-  const medals = ["🥇", "🥈", "🥉"];
   return (
     <div className="lastweek card">
       <div className="lastweek-title">
@@ -467,7 +468,7 @@ function PastWeekPodium({ rows, week, myId, back }: { rows: PlayerSummary[]; wee
       {top.map((s, i) => (
         <Link href={`/spieler/${s.id}`} key={s.id} className={`lw-row${s.id === myId ? " is-me" : ""}`}>
           <span className="lw-medal" aria-label={`Platz ${pl[i]}`}>
-            {medals[pl[i] - 1]}
+            {MEDALS[pl[i] - 1]}
           </span>
           <span className="lw-name">{s.name}</span>
           <span className="lw-val">
@@ -480,7 +481,37 @@ function PastWeekPodium({ rows, week, myId, back }: { rows: PlayerSummary[]; wee
   );
 }
 
-function WeekBoard({ rows, myId, week }: { rows: PlayerSummary[]; myId: string | null; week: string }) {
+// Die drei höchsten Wochenergebnisse aller Zeiten, darunter grau die Woche.
+function WeekRecords({ records, rows, week, myId }: { records: WeekScore[]; rows: PlayerSummary[]; week: string; myId: string | null }) {
+  if (records.length === 0) return null;
+  return (
+    <div className="lastweek card">
+      <div className="lastweek-title">Historische Wochenzocker</div>
+      {records.map((r) => (
+        <Link
+          href={`/spieler/${r.playerId}`}
+          key={`${r.playerId}-${r.week}`}
+          className={`lw-row${r.playerId === myId ? " is-me" : ""}`}
+        >
+          <span className="lw-medal" aria-label={`Platz ${r.rank}`}>
+            {MEDALS[r.rank - 1]}
+          </span>
+          <span className="lw-name">{rows.find((s) => s.id === r.playerId)?.name}</span>
+          <span className="lw-val">
+            {gamesText(r.games)}
+            <small>
+              {shortDate(r.week)} – {shortDate(weekEnd(r.week))}
+              {weekEnd(r.week).slice(0, 4)}
+              {r.week === week && " · läuft noch"}
+            </small>
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function WeekBoard({ rows, myId, week, records }: { rows: PlayerSummary[]; myId: string | null; week: string; records: WeekScore[] }) {
   const list = rows
     .filter((s) => s.weekGames > 0)
     .sort((a, b) => b.weekGames - a.weekGames || b.weekXp - a.weekXp || a.name.localeCompare(b.name, "de"));
@@ -524,6 +555,7 @@ function WeekBoard({ rows, myId, week }: { rows: PlayerSummary[]; myId: string |
       )}
       <PastWeekPodium rows={rows} week={week} myId={myId} back={1} />
       <PastWeekPodium rows={rows} week={week} myId={myId} back={2} />
+      <WeekRecords records={records} rows={rows} week={week} myId={myId} />
     </section>
   );
 }

@@ -120,6 +120,9 @@ export type PlayerSummary = {
   };
 };
 
+// Ein Wochenergebnis: so viele Spiele hat jemand in einer Woche gemacht.
+export type WeekScore = { playerId: string; week: string; games: number; rank: number };
+
 export type Overview = {
   byId: Record<string, PlayerSummary>;
   ranked: PlayerSummary[]; // Elo-Rangliste
@@ -127,6 +130,7 @@ export type Overview = {
   visible: PlayerSummary[];
   week: string; // erster Tag der laufenden Woche
   activityRecord: { playerId: string; weeks: number; from: string; to: string } | null;
+  weekRecords: WeekScore[]; // Platz 1–3 der höchsten Wochenergebnisse aller Zeiten
   ach: Record<string, PlayerAchievements>;
 };
 
@@ -185,6 +189,7 @@ export function computeOverview(world: World, now = new Date()): Overview {
   const byId: Record<string, PlayerSummary> = {};
   for (const p of world.players) byId[p.id] = base(p);
   const weeks: Record<string, Set<string>> = {};
+  const weekGames: Record<string, Record<string, number>> = {}; // Spieler → Woche → Spiele
   const eloBefore7: Record<string, number> = {};
 
   const tIds = tournamentMatchIds(world);
@@ -210,6 +215,8 @@ export function computeOverview(world: World, now = new Date()): Overview {
         s.winStreak = 0;
       }
       (weeks[id] ??= new Set()).add(wk);
+      const wg = (weekGames[id] ??= {});
+      wg[wk] = (wg[wk] ?? 0) + 1;
       if (wk === thisWeek) {
         s.weekGames++;
         s.weekXp += xp;
@@ -293,7 +300,17 @@ export function computeOverview(world: World, now = new Date()): Overview {
     .filter((s) => s.games < MIN_GAMES_RANKED)
     .sort((a, b) => b.games - a.games || b.elo - a.elo || a.name.localeCompare(b.name, "de"));
 
-  return { byId, ranked, provisional, visible, week: thisWeek, activityRecord: record, ach };
+  // Historische Wochenzocker: die höchsten Wochenergebnisse aller Zeiten, die
+  // laufende Woche zählt mit. Gleiche Spielzahl = gleicher Platz („1, 2, 2“);
+  // wer mehrere starke Wochen hatte, steht mehrfach drin.
+  const scores = visible
+    .flatMap((s) => Object.entries(weekGames[s.id] ?? {}).map(([week, games]) => ({ playerId: s.id, week, games })))
+    .sort((a, b) => b.games - a.games || a.week.localeCompare(b.week) || byId[a.playerId].name.localeCompare(byId[b.playerId].name, "de"));
+  const weekRecords = scores
+    .map((r) => ({ ...r, rank: 1 + scores.findIndex((o) => o.games === r.games) }))
+    .filter((r) => r.rank <= 3);
+
+  return { byId, ranked, provisional, visible, week: thisWeek, activityRecord: record, weekRecords, ach };
 }
 
 // Spiele eines Spielers (älteste zuerst) aus Sicht dieses Spielers.
